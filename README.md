@@ -34,6 +34,8 @@ These are the **bank's internal APIs** in its middleware, in front of its UPI sw
 3. Set the collection variable `baseUrl` to that URL.
 4. Run the folder "Test cases (TC-01 to TC-16, run against the mock)" in the Collection Runner. All 16 requests and 29 checks should pass. Each request picks its saved response with the `x-mock-response-name` header.
 
+**Live mock (already set up):** https://69296bfd-8840-4b84-9aa9-c2e8e0ed0b9c.mock.pstmn.io . Last run in the Postman Collection Runner: 16 requests, 29 checks passed, 0 failed.
+
 Postman's free plan limits mock server calls per month; check the current limit on Postman's pricing page before a demo.
 
 **Local mock (optional, no account).** `npx @stoplight/prism-cli mock 02_OpenAPI/upi-autorefund-openapi.yaml`, then call `http://127.0.0.1:4010/upi/transactions/601512345601/status` with the headers `Authorization: Bearer sample-token` and `X-Request-Id: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11` (without them the mock returns 401, as the real API would). Add `Prefer: code=429, example=tooEarly` to see an error example.
