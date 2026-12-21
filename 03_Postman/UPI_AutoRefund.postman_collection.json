@@ -1,0 +1,4090 @@
+{
+  "info": {
+    "_postman_id": "8aa87d25-3adf-5b4f-981b-0f6af631bedd",
+    "name": "UPI Auto-Refund and Dispute APIs (sample)",
+    "description": "Practice case study on sample data. Not based on any employer's or bank's real data or systems.\n\nBank-internal APIs API-01 to API-05 with saved example responses for a Postman mock server, plus TC-01 to TC-16. Version 1.0, 16 June 2026. Author: Abhishek Veer.\n\nSet baseUrl to your mock server URL. Example responses are picked with the x-mock-response-name header.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "APIs (API-01 to API-05)",
+      "item": [
+        {
+          "id": "f6d26700-5c01-5009-bec7-d2ca2a843f16",
+          "name": "API-01 Get transaction status by RRN",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "transactions",
+                "601512345601",
+                "status"
+              ]
+            },
+            "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+          },
+          "response": [
+            {
+              "id": "8a9f1b87-a073-54cf-8f3b-045d802b8247",
+              "name": "API-01 200 failedDebited",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"txnType\": \"P2P\",\n  \"payerVpa\": \"ra****@sbank\",\n  \"payeeVpa\": \"ga****@ybank\",\n  \"amount\": 1500.0,\n  \"currency\": \"INR\",\n  \"txnDateTime\": \"2026-01-15T10:42:05+05:30\",\n  \"npciResponseCode\": \"U91\",\n  \"bankStatus\": \"FAILED\",\n  \"debitStatus\": \"DEBITED\",\n  \"finacleTranId\": \"S12345678\",\n  \"refundEligible\": true,\n  \"statusCheckCount\": 1,\n  \"nextCheckAllowedAt\": \"2026-01-15T10:52:05+05:30\",\n  \"tatDueDate\": \"2026-01-16\",\n  \"statusDateTime\": \"2026-01-15T10:43:41+05:30\"\n}"
+            },
+            {
+              "id": "a6db26f6-61ef-526c-b806-68ae7140da4f",
+              "name": "API-01 200 pendingAfter3",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"txnType\": \"P2P\",\n  \"payerVpa\": \"ra****@sbank\",\n  \"payeeVpa\": \"ga****@ybank\",\n  \"amount\": 1500.0,\n  \"currency\": \"INR\",\n  \"txnDateTime\": \"2026-01-15T10:42:05+05:30\",\n  \"npciResponseCode\": \"BT\",\n  \"bankStatus\": \"PENDING\",\n  \"debitStatus\": \"DEBITED\",\n  \"finacleTranId\": \"S12345678\",\n  \"refundEligible\": false,\n  \"statusCheckCount\": 3,\n  \"tatDueDate\": \"2026-01-16\",\n  \"statusDateTime\": \"2026-01-15T10:43:41+05:30\"\n}"
+            },
+            {
+              "id": "932a1ef6-a0b7-5477-a806-a3cbde8d1143",
+              "name": "API-01 400 malformed",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 400,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"rrn must be exactly 12 digits.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\",\n  \"details\": {\n    \"field\": \"rrn\"\n  }\n}"
+            },
+            {
+              "id": "8443416a-aee8-505b-aa45-877f3542ee5d",
+              "name": "API-01 401 expiredToken",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 401,\n  \"code\": \"UNAUTHORIZED\",\n  \"message\": \"Access token expired.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "8b2f2d5f-7a51-5850-ac8c-e81725614fc0",
+              "name": "API-01 403 noScope",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Token lacks the required scope.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "5a82bd02-acd5-5c6a-9bb9-3b9d7d60386f",
+              "name": "API-01 404 notFound",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"No UPI transaction found for this RRN.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "a7e15790-0f46-5da0-b765-91a587314e6c",
+              "name": "API-01 429 tooEarly",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 429,\n  \"code\": \"BUS-005\",\n  \"message\": \"Status check too early. First NPCI check is allowed 90 seconds after the transaction.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:42:45+05:30\",\n  \"details\": {\n    \"retryAfterSeconds\": 50,\n    \"nextCheckAllowedAt\": \"2026-01-15T10:43:35+05:30\"\n  }\n}"
+            },
+            {
+              "id": "c258a810-1abd-55e7-901e-8bb87e17e124",
+              "name": "API-01 429 limitReached",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 429,\n  \"code\": \"BUS-006\",\n  \"message\": \"3 status checks already made. Final status will come from the settlement file or UDIR.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "c40bb5d8-1eb4-5cdc-bac9-2bffd7367a30",
+              "name": "API-01 500 internal",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 500,\n  \"code\": \"INTERNAL_ERROR\",\n  \"message\": \"Unexpected error. Quote the requestId.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "20bae48a-7125-5e12-b078-d4df57da4a16",
+              "name": "API-01 503 switchDown",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 503,\n  \"code\": \"SERVICE_UNAVAILABLE\",\n  \"message\": \"UPI switch unavailable. Try later.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "5b3a24a9-bbe0-5a0a-a9e6-d595732321f9",
+              "name": "API-01 504 npciTimeout",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "transactions",
+                    "601512345601",
+                    "status"
+                  ]
+                },
+                "description": "API-01. Return the bank's view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.\n\nConsumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI (through the switch) and Finacle.\n\nTimeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt; the refund scheduler follows BR-06."
+              },
+              "status": "Gateway Timeout",
+              "code": 504,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 504,\n  \"code\": \"UPSTREAM_TIMEOUT\",\n  \"message\": \"NPCI did not answer within 10 seconds. Status stays PENDING and the check counts towards the limit of 3.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "33483bd6-b345-5b32-b0f3-fe89fabe2f35",
+          "name": "API-02 Initiate refund (reversal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/refunds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "refunds"
+              ]
+            },
+            "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "a4da015b-c3ac-5272-892b-a28f545afd5a",
+              "name": "API-02 201 credited",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"refundId\": \"RF2601150001\",\n  \"rrn\": \"601512345601\",\n  \"status\": \"CREDITED\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"finacleTranId\": \"S87654321\",\n  \"tatDueDate\": \"2026-01-16\",\n  \"creditedAt\": \"2026-01-15T10:45:12+05:30\",\n  \"compensationDays\": 0,\n  \"compensationAmount\": 0.0,\n  \"warnings\": [],\n  \"createdAt\": \"2026-01-15T10:45:10+05:30\"\n}"
+            },
+            {
+              "id": "5c96dbfe-34cd-580c-9a04-25cffc7ed458",
+              "name": "API-02 201 lateWithCompensation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"refundId\": \"RF2601220004\",\n  \"rrn\": \"602012345699\",\n  \"status\": \"CREDITED\",\n  \"refundAmount\": 750.0,\n  \"currency\": \"INR\",\n  \"finacleTranId\": \"S87650020\",\n  \"tatDueDate\": \"2026-01-21\",\n  \"creditedAt\": \"2026-01-22T11:05:40+05:30\",\n  \"compensationDays\": 1,\n  \"compensationAmount\": 100.0,\n  \"warnings\": [\n    {\n      \"code\": \"BUS-004\",\n      \"message\": \"TAT window passed. Compensation of Rs 100.00 credited (BR-03).\"\n    }\n  ],\n  \"createdAt\": \"2026-01-22T11:05:38+05:30\"\n}"
+            },
+            {
+              "id": "8ea04df3-d9bf-54ba-b7bf-5edad5249a65",
+              "name": "API-02 200 replayRefund",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"refundId\": \"RF2601150001\",\n  \"rrn\": \"601512345601\",\n  \"status\": \"CREDITED\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"finacleTranId\": \"S87654321\",\n  \"tatDueDate\": \"2026-01-16\",\n  \"creditedAt\": \"2026-01-15T10:45:12+05:30\",\n  \"compensationDays\": 0,\n  \"compensationAmount\": 0.0,\n  \"warnings\": [],\n  \"createdAt\": \"2026-01-15T10:45:10+05:30\"\n}"
+            },
+            {
+              "id": "9677404d-f93a-5ccc-8bdf-b577b0fd180f",
+              "name": "API-02 400 noKey",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 400,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Idempotency-Key header is required.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\",\n  \"details\": {\n    \"field\": \"Idempotency-Key\"\n  }\n}"
+            },
+            {
+              "id": "5ea1ba53-601f-556e-95d9-d0c4619339bc",
+              "name": "API-02 401 expiredToken",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 401,\n  \"code\": \"UNAUTHORIZED\",\n  \"message\": \"Access token expired.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "2fe9fae1-1db9-505c-bf4e-eda7bcd9617e",
+              "name": "API-02 403 noScope",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Token lacks the required scope.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "e4ac6da3-49d1-569e-b012-8df227deeee2",
+              "name": "API-02 404 notFound",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"No UPI transaction found for this RRN.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "31af5a84-4dcf-5f85-a7f8-781cc07b6693",
+              "name": "API-02 409 duplicate",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 409,\n  \"code\": \"BUS-001\",\n  \"message\": \"A refund already exists for this RRN.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\",\n  \"details\": {\n    \"refundId\": \"RF2601150001\"\n  }\n}"
+            },
+            {
+              "id": "be450eb1-8691-5e7c-a665-7a47f37936cb",
+              "name": "API-02 422 overAmount",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 422,\n  \"code\": \"BUS-002\",\n  \"message\": \"Refund exceeds the original debit less earlier refunds.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\",\n  \"details\": {\n    \"originalAmount\": 1500.0,\n    \"alreadyRefunded\": 0.0\n  }\n}"
+            },
+            {
+              "id": "629ba0e5-06f1-5260-a6b1-41bd6ae34934",
+              "name": "API-02 422 notFailed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 422,\n  \"code\": \"BUS-003\",\n  \"message\": \"Transaction succeeded. No refund allowed.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "553f448b-9d4d-5c22-a8c9-ac9c9b886b8d",
+              "name": "API-02 422 notFinal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 422,\n  \"code\": \"BUS-007\",\n  \"message\": \"Final status not known. Refund waits for the final status.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "6a248d93-33de-54dd-ae02-e7e73fec9eda",
+              "name": "API-02 422 keyReused",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 422,\n  \"code\": \"BUS-011\",\n  \"message\": \"Idempotency-Key reused with a different request body.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "21910d00-7751-5d91-871c-df9f6207faa5",
+              "name": "API-02 422 p2mOff",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 422,\n  \"code\": \"BUS-013\",\n  \"message\": \"P2M refunds are not enabled (Q1).\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "6d97b840-aeec-596f-a073-f2842fe6c9a2",
+              "name": "API-02 422 notDebited",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 422,\n  \"code\": \"BUS-014\",\n  \"message\": \"No debit to reverse. The transaction failed before the account was debited.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "dfee648f-afa6-5008-b667-41514576f23e",
+              "name": "API-02 429 rateLimit",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 429,\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"More than 50 requests per second.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "c5b9d879-2817-5c7e-b77d-4389942a5dd9",
+              "name": "API-02 500 internal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 500,\n  \"code\": \"INTERNAL_ERROR\",\n  \"message\": \"Unexpected error. Quote the requestId.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "83cc5ec1-0e17-5e0a-8eb8-9df015facf3b",
+              "name": "API-02 503 queued",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"refundId\": \"RF2601150002\",\n  \"rrn\": \"601512345601\",\n  \"status\": \"QUEUED\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"tatDueDate\": \"2026-01-16\",\n  \"compensationDays\": 0,\n  \"compensationAmount\": 0.0,\n  \"warnings\": [\n    {\n      \"code\": \"BUS-009\",\n      \"message\": \"Core banking unavailable. Refund queued and retried every 5 minutes.\"\n    }\n  ],\n  \"createdAt\": \"2026-01-15T10:45:10+05:30\"\n}"
+            },
+            {
+              "id": "91945721-c2a8-5853-a003-290cd5dd80fd",
+              "name": "API-02 504 finacleTimeout",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/upi/refunds",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "upi",
+                    "refunds"
+                  ]
+                },
+                "description": "API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the customer SMS.\n\nConsumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.\n\nTimeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Gateway Timeout",
+              "code": 504,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 504,\n  \"code\": \"UPSTREAM_TIMEOUT\",\n  \"message\": \"Finacle did not answer in 8 seconds. Refund queued.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\",\n  \"details\": {\n    \"refundId\": \"RF2601150002\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "id": "6ace11aa-f121-5482-ac65-6fe44a43a18c",
+          "name": "API-03 Raise dispute",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disputes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disputes"
+              ]
+            },
+            "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "ecd553e4-411d-50b5-921d-aca00553024d",
+              "name": "API-03 201 raised",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"disputeId\": \"DP2601220003\",\n  \"rrn\": \"601522345611\",\n  \"crmCaseId\": \"CRM-2026-004512\",\n  \"udirReference\": \"UDIR-ILLUSTRATIVE-0001\",\n  \"status\": \"RAISED\",\n  \"expectedResolutionDate\": \"2026-01-23\",\n  \"createdAt\": \"2026-01-22T09:15:00+05:30\"\n}"
+            },
+            {
+              "id": "22c232dd-2785-531c-8a14-c630c6df0937",
+              "name": "API-03 200 replayDispute",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"disputeId\": \"DP2601220003\",\n  \"rrn\": \"601522345611\",\n  \"crmCaseId\": \"CRM-2026-004512\",\n  \"udirReference\": \"UDIR-ILLUSTRATIVE-0001\",\n  \"status\": \"RAISED\",\n  \"expectedResolutionDate\": \"2026-01-23\",\n  \"createdAt\": \"2026-01-22T09:15:00+05:30\"\n}"
+            },
+            {
+              "id": "2e2e8703-0028-5f76-a526-0b5ff00b9deb",
+              "name": "API-03 400 badReason",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 400,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"reasonCode must be DS01, DS02 or DS03.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\",\n  \"details\": {\n    \"field\": \"reasonCode\"\n  }\n}"
+            },
+            {
+              "id": "1d65d3d4-d642-5429-aec2-9733ad5a3847",
+              "name": "API-03 401 expiredToken",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 401,\n  \"code\": \"UNAUTHORIZED\",\n  \"message\": \"Access token expired.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "12002a8a-a29c-5bf6-bcf4-e8dffbd1d619",
+              "name": "API-03 403 noScope",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Token lacks the required scope.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "60b030d3-017a-54e3-9ab7-889505d392f0",
+              "name": "API-03 404 notFound",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"No UPI transaction found for this RRN.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "842f72ae-a2f6-5cb0-b3d9-f0d1fccbaf7a",
+              "name": "API-03 409 alreadyRefunded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 409,\n  \"code\": \"BUS-008\",\n  \"message\": \"This transaction was already refunded.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\",\n  \"details\": {\n    \"refundId\": \"RF2601150001\",\n    \"creditedAt\": \"2026-01-15T10:45:12+05:30\"\n  }\n}"
+            },
+            {
+              "id": "54264987-96be-56e0-b4c9-b78b2f4612c3",
+              "name": "API-03 409 openDispute",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 409,\n  \"code\": \"BUS-010\",\n  \"message\": \"A dispute is already open for this RRN.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\",\n  \"details\": {\n    \"disputeId\": \"DP2601220003\"\n  }\n}"
+            },
+            {
+              "id": "3a9b0854-437c-52ac-9a0b-a875f791fb42",
+              "name": "API-03 422 keyReused",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 422,\n  \"code\": \"BUS-011\",\n  \"message\": \"Idempotency-Key reused with a different request body.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "f924b583-2b28-57c8-81d1-1ce5caacdcf9",
+              "name": "API-03 429 rateLimit",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 429,\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"More than 50 requests per second.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "0781885c-9efd-5c98-85b8-df1e56435a79",
+              "name": "API-03 500 internal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 500,\n  \"code\": \"INTERNAL_ERROR\",\n  \"message\": \"Unexpected error. Quote the requestId.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "25fb119b-433d-59f0-b04a-54e21b62bc21",
+              "name": "API-03 503 crmDown",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes"
+                  ]
+                },
+                "description": "API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.\n\nConsumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held there).\n\nTimeout and retry: 5 s. Safe to retry with the same Idempotency-Key.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 503,\n  \"code\": \"SERVICE_UNAVAILABLE\",\n  \"message\": \"Dispute system unavailable. Try later with the same Idempotency-Key.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "510b42f3-9a80-5f98-aff6-0079a526c176",
+          "name": "API-04 Get dispute status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disputes/DP2601220003",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disputes",
+                "DP2601220003"
+              ]
+            },
+            "description": "API-04. Return the current stage of a dispute and its full status history, with the refund link if one was paid.\n\nConsumer: UPI app (PSP), contact-centre CRM, dispute officer screen. Provider: API layer, which reads the dispute and CRM system.\n\nTimeout and retry: 3 s. Safe to retry."
+          },
+          "response": [
+            {
+              "id": "0340f1d5-8036-5c0e-978f-8d92562fb57c",
+              "name": "API-04 200 refunded",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes/DP2601220003",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes",
+                    "DP2601220003"
+                  ]
+                },
+                "description": "API-04. Return the current stage of a dispute and its full status history, with the refund link if one was paid.\n\nConsumer: UPI app (PSP), contact-centre CRM, dispute officer screen. Provider: API layer, which reads the dispute and CRM system.\n\nTimeout and retry: 3 s. Safe to retry."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"disputeId\": \"DP2601220003\",\n  \"rrn\": \"601522345611\",\n  \"crmCaseId\": \"CRM-2026-004512\",\n  \"stage\": \"REFUNDED\",\n  \"refundId\": \"RF2601230002\",\n  \"finacleTranId\": \"S87650011\",\n  \"resolutionReason\": \"Beneficiary bank confirmed credit failed\",\n  \"statusHistory\": [\n    {\n      \"stage\": \"RAISED\",\n      \"at\": \"2026-01-22T09:15:00+05:30\",\n      \"by\": \"APP\"\n    },\n    {\n      \"stage\": \"UNDER_REVIEW\",\n      \"at\": \"2026-01-22T09:40:00+05:30\",\n      \"by\": \"DOPS-017\"\n    },\n    {\n      \"stage\": \"AWAITING_BENEFICIARY_BANK\",\n      \"at\": \"2026-01-22T10:05:00+05:30\",\n      \"by\": \"DOPS-017\"\n    },\n    {\n      \"stage\": \"REFUNDED\",\n      \"at\": \"2026-01-23T11:02:00+05:30\",\n      \"by\": \"SYSTEM\"\n    }\n  ],\n  \"lastUpdated\": \"2026-01-23T11:02:00+05:30\"\n}"
+            },
+            {
+              "id": "2ce573b9-445e-5365-a890-0664fff6f483",
+              "name": "API-04 400 badId",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes/DP2601220003",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes",
+                    "DP2601220003"
+                  ]
+                },
+                "description": "API-04. Return the current stage of a dispute and its full status history, with the refund link if one was paid.\n\nConsumer: UPI app (PSP), contact-centre CRM, dispute officer screen. Provider: API layer, which reads the dispute and CRM system.\n\nTimeout and retry: 3 s. Safe to retry."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 400,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"disputeId must be DP followed by 10 digits.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\",\n  \"details\": {\n    \"field\": \"disputeId\"\n  }\n}"
+            },
+            {
+              "id": "a132c502-8c9f-589a-b4df-a2b1ef3b3753",
+              "name": "API-04 401 expiredToken",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes/DP2601220003",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes",
+                    "DP2601220003"
+                  ]
+                },
+                "description": "API-04. Return the current stage of a dispute and its full status history, with the refund link if one was paid.\n\nConsumer: UPI app (PSP), contact-centre CRM, dispute officer screen. Provider: API layer, which reads the dispute and CRM system.\n\nTimeout and retry: 3 s. Safe to retry."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 401,\n  \"code\": \"UNAUTHORIZED\",\n  \"message\": \"Access token expired.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "e0c8f5d3-1096-5395-b7e2-8a4acafebff3",
+              "name": "API-04 403 noScope",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes/DP2601220003",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes",
+                    "DP2601220003"
+                  ]
+                },
+                "description": "API-04. Return the current stage of a dispute and its full status history, with the refund link if one was paid.\n\nConsumer: UPI app (PSP), contact-centre CRM, dispute officer screen. Provider: API layer, which reads the dispute and CRM system.\n\nTimeout and retry: 3 s. Safe to retry."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Token lacks the required scope.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "53242615-b363-5807-b2a3-1dd15d938b44",
+              "name": "API-04 404 notFound",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes/DP2601220003",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes",
+                    "DP2601220003"
+                  ]
+                },
+                "description": "API-04. Return the current stage of a dispute and its full status history, with the refund link if one was paid.\n\nConsumer: UPI app (PSP), contact-centre CRM, dispute officer screen. Provider: API layer, which reads the dispute and CRM system.\n\nTimeout and retry: 3 s. Safe to retry."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Dispute not found.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "eaec9988-9eb3-5978-864a-c2c8deee6edd",
+              "name": "API-04 429 rateLimit",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes/DP2601220003",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes",
+                    "DP2601220003"
+                  ]
+                },
+                "description": "API-04. Return the current stage of a dispute and its full status history, with the refund link if one was paid.\n\nConsumer: UPI app (PSP), contact-centre CRM, dispute officer screen. Provider: API layer, which reads the dispute and CRM system.\n\nTimeout and retry: 3 s. Safe to retry."
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 429,\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"More than 50 requests per second.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "b4506cac-e4d0-5737-a4a3-9330168263dc",
+              "name": "API-04 500 internal",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes/DP2601220003",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes",
+                    "DP2601220003"
+                  ]
+                },
+                "description": "API-04. Return the current stage of a dispute and its full status history, with the refund link if one was paid.\n\nConsumer: UPI app (PSP), contact-centre CRM, dispute officer screen. Provider: API layer, which reads the dispute and CRM system.\n\nTimeout and retry: 3 s. Safe to retry."
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 500,\n  \"code\": \"INTERNAL_ERROR\",\n  \"message\": \"Unexpected error. Quote the requestId.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "91d47b6a-9878-55d8-a590-6b4cc8636755",
+              "name": "API-04 503 crmDown",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/disputes/DP2601220003",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "disputes",
+                    "DP2601220003"
+                  ]
+                },
+                "description": "API-04. Return the current stage of a dispute and its full status history, with the refund link if one was paid.\n\nConsumer: UPI app (PSP), contact-centre CRM, dispute officer screen. Provider: API layer, which reads the dispute and CRM system.\n\nTimeout and retry: 3 s. Safe to retry."
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 503,\n  \"code\": \"SERVICE_UNAVAILABLE\",\n  \"message\": \"Dispute system unavailable. Try later.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "91278947-1635-505a-93c2-e8a90638a462",
+          "name": "API-05 Send customer notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            },
+            "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "9b696ce5-fdb6-5921-8d3e-53695eaac6b6",
+              "name": "API-05 202 queued",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"notificationId\": \"NT260115000101\",\n  \"status\": \"QUEUED\",\n  \"mobileNumberMasked\": \"XXXXXX4821\",\n  \"templateId\": \"TPL-REF-CR-01\",\n  \"warnings\": [],\n  \"acceptedAt\": \"2026-01-15T10:45:13+05:30\"\n}"
+            },
+            {
+              "id": "38789467-4c6f-5662-9253-530b72ebf243",
+              "name": "API-05 202 retry",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"notificationId\": \"NT260115000101\",\n  \"status\": \"RETRY_SCHEDULED\",\n  \"mobileNumberMasked\": \"XXXXXX4821\",\n  \"templateId\": \"TPL-REF-CR-01\",\n  \"warnings\": [\n    {\n      \"code\": \"BUS-012\",\n      \"message\": \"SMS gateway failure. Retry scheduled in 1 minute.\"\n    }\n  ],\n  \"acceptedAt\": \"2026-01-15T10:45:13+05:30\"\n}"
+            },
+            {
+              "id": "e821f2f7-406e-59fa-b057-61bf566e5366",
+              "name": "API-05 200 replayNotification",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"notificationId\": \"NT260115000101\",\n  \"status\": \"QUEUED\",\n  \"mobileNumberMasked\": \"XXXXXX4821\",\n  \"templateId\": \"TPL-REF-CR-01\",\n  \"warnings\": [],\n  \"acceptedAt\": \"2026-01-15T10:45:13+05:30\"\n}"
+            },
+            {
+              "id": "f39920e5-500e-52e9-a572-7c75aad111e4",
+              "name": "API-05 400 noRef",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 400,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"refundId is required for refund events.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\",\n  \"details\": {\n    \"field\": \"refundId\"\n  }\n}"
+            },
+            {
+              "id": "bfe5c5b0-acd6-55da-a85b-ecc6298f79da",
+              "name": "API-05 401 expiredToken",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 401,\n  \"code\": \"UNAUTHORIZED\",\n  \"message\": \"Access token expired.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "8fd6bf31-2312-5cee-851f-0c9c50f7d95e",
+              "name": "API-05 403 noScope",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 403,\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Token lacks the required scope.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "c0facfe6-9ea3-585e-b28c-5fd0115a7b21",
+              "name": "API-05 404 noMobile",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 404,\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"No registered mobile number for this account.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "4ecbac42-3290-5a23-ac13-cda776b44de5",
+              "name": "API-05 422 keyReused",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 422,\n  \"code\": \"BUS-011\",\n  \"message\": \"Idempotency-Key reused with a different request body.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "13cdc7ab-9d6f-5c3c-8925-b9eb62f81981",
+              "name": "API-05 429 rateLimit",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 429,\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"More than 50 requests per second.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "8ed56916-e02c-5e06-bba8-da8bb74b9da8",
+              "name": "API-05 500 internal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 500,\n  \"code\": \"INTERNAL_ERROR\",\n  \"message\": \"Unexpected error. Quote the requestId.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            },
+            {
+              "id": "064672fe-29dc-5982-8e94-758c0bfa0173",
+              "name": "API-05 503 down",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "{{$guid}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/notifications",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ]
+                },
+                "description": "API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template and hands it to the SMS gateway.\n\nConsumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.\n\nTimeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"httpStatus\": 503,\n  \"code\": \"SERVICE_UNAVAILABLE\",\n  \"message\": \"Notification service unavailable. Try later with the same Idempotency-Key.\",\n  \"requestId\": \"7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11\",\n  \"timestamp\": \"2026-01-15T10:44:00+05:30\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Test cases (TC-01 to TC-16, run against the mock)",
+      "item": [
+        {
+          "id": "f4114d78-d007-55b3-a261-16e914e70726",
+          "name": "TC-01 Valid RRN returns status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-01 200 failedDebited"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "transactions",
+                "601512345601",
+                "status"
+              ]
+            },
+            "description": "TC-01 Valid RRN returns status (Positive).\nPrecondition: Failed P2P txn 601512345601 in sample data, 2 minutes old\nInput: GET /upi/transactions/601512345601/status\nExpected: HTTP 200; bankStatus FAILED, debitStatus DEBITED, refundEligible true, tatDueDate = T+1; payerVpa and payeeVpa masked\nLinks: BR-01, NFR-01, NFR-05, US-07"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-01 returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('TC-01 business result', function () { const j = pm.response.json(); pm.expect(j.bankStatus).to.eql('FAILED'); pm.expect(j.refundEligible).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "c26f45fd-cbaa-5203-bec7-2d8b95924104",
+          "name": "TC-02 Unknown RRN",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-01 404 notFound"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/transactions/999999999999/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "transactions",
+                "999999999999",
+                "status"
+              ]
+            },
+            "description": "TC-02 Unknown RRN (Negative).\nPrecondition: RRN not in any system\nInput: GET .../999999999999/status\nExpected: HTTP 404; Error body with code NOT_FOUND\nLinks: US-07"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-02 returns HTTP 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "7f8a5adc-fc42-57bb-805c-57c2f80d7744",
+          "name": "TC-03 Malformed RRN",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-01 400 malformed"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/transactions/60151234/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "transactions",
+                "60151234",
+                "status"
+              ]
+            },
+            "description": "TC-03 Malformed RRN (Negative).\nPrecondition: None\nInput: GET .../60151234/status (8 digits)\nExpected: HTTP 400; Validation error on rrn (MAP-01 rule)\nLinks: US-07"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-03 returns HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "05bafa5e-a236-52a0-aaf4-18549340dc62",
+          "name": "TC-04 Status check before 90 seconds blocked",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-01 429 tooEarly"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "transactions",
+                "601512345601",
+                "status"
+              ]
+            },
+            "description": "TC-04 Status check before 90 seconds blocked (Edge).\nPrecondition: Txn created 40 seconds ago, 0 checks\nInput: GET status\nExpected: HTTP 429; BUS-005, Retry-After: 50; no NPCI call made\nLinks: BR-06, US-02"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-04 returns HTTP 429', function () { pm.response.to.have.status(429); });",
+                  "pm.test('TC-04 business result', function () { const j = pm.response.json(); pm.expect(j.code).to.eql('BUS-005'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "8810b06d-8f4a-5406-b83e-1ac7041d39ec",
+          "name": "TC-05 Fourth status check blocked",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-01 429 limitReached"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/transactions/601512345601/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "transactions",
+                "601512345601",
+                "status"
+              ]
+            },
+            "description": "TC-05 Fourth status check blocked (Edge).\nPrecondition: 3 NPCI checks already made, status PENDING\nInput: GET status\nExpected: HTTP 429; BUS-006; case moved to settlement-file reconciliation\nLinks: BR-06, US-02"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-05 returns HTTP 429', function () { pm.response.to.have.status(429); });",
+                  "pm.test('TC-05 business result', function () { const j = pm.response.json(); pm.expect(j.code).to.eql('BUS-006'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "7abc22d5-7bf4-5706-bf92-20d1c38507d2",
+          "name": "TC-06 Refund for a failed debit succeeds",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-02 201 credited"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/refunds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "refunds"
+              ]
+            },
+            "description": "TC-06 Refund for a failed debit succeeds (Positive).\nPrecondition: Txn 601512345601 FAILED and DEBITED, no refund\nInput: POST /upi/refunds, new key, amount 1500.00\nExpected: HTTP 201; status CREDITED, finacleTranId set, compensationDays 0, REFUND_CREDITED SMS sent\nLinks: BR-01, BR-08, US-01",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-06 returns HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('TC-06 business result', function () { const j = pm.response.json(); pm.expect(j.status).to.eql('CREDITED'); pm.expect(j.compensationDays).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "0fc27920-b732-536d-a522-787ef832eb23",
+          "name": "TC-07 Duplicate refund with same key returns first result",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-02 200 replayRefund"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/refunds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "refunds"
+              ]
+            },
+            "description": "TC-07 Duplicate refund with same key returns first result (Edge).\nPrecondition: TC-06 done\nInput: Repeat TC-06 request with the same Idempotency-Key\nExpected: HTTP 200; Same refundId as TC-06; header Idempotent-Replayed: true; no second Finacle entry\nLinks: BR-04, US-01",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-07 returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('TC-07 business result', function () { const j = pm.response.json(); pm.expect(j.refundId).to.eql('RF2601150001'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "b34a8b77-cc75-5a59-9fa5-a6c976e641ed",
+          "name": "TC-08 Refund above original amount rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-02 422 overAmount"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/refunds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "refunds"
+              ]
+            },
+            "description": "TC-08 Refund above original amount rejected (Negative).\nPrecondition: Txn amount 1500.00, no refund\nInput: POST refund, amount 1600.00\nExpected: HTTP 422; BUS-002; nothing posted\nLinks: BR-05",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1600.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-08 returns HTTP 422', function () { pm.response.to.have.status(422); });",
+                  "pm.test('TC-08 business result', function () { const j = pm.response.json(); pm.expect(j.code).to.eql('BUS-002'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "74eb3031-02ab-530f-9843-b8cc4aebb6c9",
+          "name": "TC-09 Refund on a successful transaction rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-02 422 notFailed"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/refunds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "refunds"
+              ]
+            },
+            "description": "TC-09 Refund on a successful transaction rejected (Negative).\nPrecondition: Txn 601512345699 SUCCESS\nInput: POST refund\nExpected: HTTP 422; BUS-003; nothing posted\nLinks: BR-01",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-09 returns HTTP 422', function () { pm.response.to.have.status(422); });",
+                  "pm.test('TC-09 business result', function () { const j = pm.response.json(); pm.expect(j.code).to.eql('BUS-003'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "dacc35b7-e7ca-5f23-9030-27f349b8e0ef",
+          "name": "TC-10 Expired token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-02 401 expiredToken"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/refunds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "refunds"
+              ]
+            },
+            "description": "TC-10 Expired token (Negative).\nPrecondition: Token issued 20 minutes ago\nInput: POST refund with expired token\nExpected: HTTP 401; No processing; audit entry for rejected call\nLinks: NFR-04, NFR-06",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-10 returns HTTP 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "ea991f5e-ce90-5d45-963f-873c4ce42c89",
+          "name": "TC-11 Finacle unavailable queues refund",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-02 503 queued"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/refunds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "refunds"
+              ]
+            },
+            "description": "TC-11 Finacle unavailable queues refund (Edge).\nPrecondition: Finacle stubbed to time out\nInput: POST refund\nExpected: HTTP 503; BUS-009, status QUEUED, refundId returned; retried every 5 minutes; alert after 15 minutes\nLinks: BR-10, NFR-08",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-11 returns HTTP 503', function () { pm.response.to.have.status(503); });",
+                  "pm.test('TC-11 business result', function () { const j = pm.response.json(); pm.expect(j.status).to.eql('QUEUED'); pm.expect(j.warnings[0].code).to.eql('BUS-009'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "34c4a07f-1624-574d-829a-8179a651cafb",
+          "name": "TC-12 Refund posted on T+2 triggers compensation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-02 201 lateWithCompensation"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/refunds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "refunds"
+              ]
+            },
+            "description": "TC-12 Refund posted on T+2 triggers compensation (Edge).\nPrecondition: P2P txn on 2026-01-20, refund credited 2026-01-22\nInput: POST refund on T+2\nExpected: HTTP 201; compensationDays 1, compensationAmount 100.00, warning BUS-004, COMPENSATION_CREDITED SMS\nLinks: BR-03, US-06",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-12 returns HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('TC-12 business result', function () { const j = pm.response.json(); pm.expect(j.compensationDays).to.eql(1); pm.expect(j.compensationAmount).to.eql(100); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a129594f-35a0-53b3-ac39-629f49b2c0dc",
+          "name": "TC-13 Dispute on already-refunded transaction rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-03 409 alreadyRefunded"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disputes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disputes"
+              ]
+            },
+            "description": "TC-13 Dispute on already-refunded transaction rejected (Negative).\nPrecondition: Txn 601512345601 refunded (TC-06)\nInput: POST /disputes for that RRN\nExpected: HTTP 409; BUS-008 with refundId and creditedAt\nLinks: BR-09, US-04",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601522345611\",\n  \"reasonCode\": \"DS01\",\n  \"channel\": \"APP\",\n  \"description\": \"Money debited, friend did not get it\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-13 returns HTTP 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('TC-13 business result', function () { const j = pm.response.json(); pm.expect(j.code).to.eql('BUS-008'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "5c9a86d2-9a81-58da-93d7-0072d39afebb",
+          "name": "TC-14 Dispute status returns the right stage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-04 200 refunded"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disputes/DP2601220003",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "disputes",
+                "DP2601220003"
+              ]
+            },
+            "description": "TC-14 Dispute status returns the right stage (Positive).\nPrecondition: Dispute DP2601220003 resolved with refund\nInput: GET /disputes/DP2601220003\nExpected: HTTP 200; stage REFUNDED, refundId present, statusHistory has 4 entries in time order\nLinks: US-05, US-04"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-14 returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('TC-14 business result', function () { const j = pm.response.json(); pm.expect(j.stage).to.eql('REFUNDED'); pm.expect(j.statusHistory.length).to.eql(4); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "4e925eda-3223-5cbc-be63-767df26ce4b5",
+          "name": "TC-15 SMS failure is logged and retried",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-05 202 retry"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            },
+            "description": "TC-15 SMS failure is logged and retried (Edge).\nPrecondition: SMS gateway stubbed to fail first attempt\nInput: POST /notifications REFUND_CREDITED\nExpected: HTTP 202; status RETRY_SCHEDULED, warning BUS-012, failure in audit log, retry at 1 minute\nLinks: BR-08, US-03, NFR-08",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventType\": \"REFUND_CREDITED\",\n  \"rrn\": \"601512345601\",\n  \"refundId\": \"RF2601150001\",\n  \"amount\": 1500.0,\n  \"language\": \"EN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-15 returns HTTP 202', function () { pm.response.to.have.status(202); });",
+                  "pm.test('TC-15 business result', function () { const j = pm.response.json(); pm.expect(j.status).to.eql('RETRY_SCHEDULED'); pm.expect(j.warnings[0].code).to.eql('BUS-012'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "55fe5fe9-4ea1-5a32-8060-504512c0e6af",
+          "name": "TC-16 Refund while payment is still pending rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-mock-response-name",
+                "value": "API-02 422 notFinal"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/upi/refunds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "upi",
+                "refunds"
+              ]
+            },
+            "description": "TC-16 Refund while payment is still pending rejected (Negative).\nPrecondition: Txn 601512345698 PENDING (NPCI code BT), debit held, 1 status check made\nInput: POST /upi/refunds, new key, full amount\nExpected: HTTP 422; BUS-007; nothing posted; refund waits for the final status\nLinks: BR-07, US-01",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rrn\": \"601512345601\",\n  \"upiTxnId\": \"SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P\",\n  \"refundAmount\": 1500.0,\n  \"currency\": \"INR\",\n  \"reasonCode\": \"RF01\",\n  \"initiatedBy\": \"SYSTEM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-16 returns HTTP 422', function () { pm.response.to.have.status(422); });",
+                  "pm.test('TC-16 business result', function () { const j = pm.response.json(); pm.expect(j.code).to.eql('BUS-007'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://YOUR-MOCK-ID.mock.pstmn.io"
+    },
+    {
+      "key": "accessToken",
+      "value": "sample-token"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "5f2b8c1e-9d3a-4e7b-b6c0-2a1f4e8d9c33"
+    }
+  ]
+}

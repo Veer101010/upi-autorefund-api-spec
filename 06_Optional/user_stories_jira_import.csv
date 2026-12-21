@@ -1,0 +1,48 @@
+Issue Type,Summary,Description,Labels
+Story,"US-01 As a customer, I want a failed debit returned automatically, so that I do not have to complain.","Acceptance criteria:
+- Given a P2P debit that NPCI reports as failed, when the status check confirms failure, then a refund is posted in Finacle and credited by T+1.
+- Given the refund is credited after T+1, when it posts, then Rs 100 per day late is credited with it.
+
+Links: BR-01, BR-03, BR-04, BR-05, BR-10, API-02
+
+Practice case study on sample data. Not based on any employer's or bank's real data or systems.",upi-autorefund sample-case-study
+Story,"US-02 As the reconciliation team, I want the status checked automatically after 90 seconds, so that refunds start without manual work.","Acceptance criteria:
+- Given a timed-out transaction, when 90 seconds have passed, then the first NPCI status check runs.
+- Given 3 checks without a final status, when the third check returns, then the case moves to settlement-file reconciliation and no fourth check is sent.
+
+Links: BR-06, BR-07, API-01
+
+Practice case study on sample data. Not based on any employer's or bank's real data or systems.",upi-autorefund sample-case-study
+Story,"US-03 As a customer, I want an SMS at every step, so that I know where my money is.","Acceptance criteria:
+- Given any change in refund or dispute status, when the change is saved, then an SMS is sent within 1 minute with the masked account and the reference.
+- Given the SMS gateway fails, when the send fails, then it is retried 3 times and the failure is logged.
+
+Links: BR-08, NFR-08, API-05
+
+Practice case study on sample data. Not based on any employer's or bank's real data or systems.",upi-autorefund sample-case-study
+Story,"US-04 As a customer, I want to raise a dispute in the app and track it, so that I do not have to call.","Acceptance criteria:
+- Given a failed debit with no refund, when I raise a dispute, then I get a dispute ID and expected resolution date.
+- Given the transaction is already refunded, when I try to raise a dispute, then I see the refund reference instead.
+
+Links: BR-09, API-03, API-04
+
+Practice case study on sample data. Not based on any employer's or bank's real data or systems.",upi-autorefund sample-case-study
+Story,"US-05 As a dispute officer, I want each case to show the RRN, Finacle reference and status history, so that I can close it quickly.","Acceptance criteria:
+- Given an open dispute, when I open it, then I see RRN, Finacle transaction ID, refund ID if any, and each status change with time.
+
+Links: API-04
+
+Practice case study on sample data. Not based on any employer's or bank's real data or systems.",upi-autorefund sample-case-study
+Story,"US-06 As compliance, I want every refund and compensation logged, so that TAT breaches can be audited.","Acceptance criteria:
+- Given any refund, when it is created or changes status, then an audit record holds who, what, when, before and after values.
+- Given a refund credited after the TAT, when it posts, then the days late and compensation amount are stored.
+
+Links: BR-03, NFR-06
+
+Practice case study on sample data. Not based on any employer's or bank's real data or systems.",upi-autorefund sample-case-study
+Story,"US-07 As a contact-centre agent, I want to see a transaction's status and refund by RRN, so that I can answer the customer on the first call.","Acceptance criteria:
+- Given a valid RRN, when I search, then I see the bank status, refund status and TAT due date, with the mobile and account masked.
+
+Links: API-01, NFR-01, NFR-05
+
+Practice case study on sample data. Not based on any employer's or bank's real data or systems.",upi-autorefund sample-case-study

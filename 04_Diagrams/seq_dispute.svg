@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1270" height="952" viewBox="0 0 1270 952" font-family="Carlito, Calibri, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#404040"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#404040"/></marker><marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5496"/></marker></defs>
+<rect width="1270" height="952" fill="#fff"/>
+<text x="30" y="38.0" font-size="18" font-weight="bold" fill="#222222" text-anchor="start">Sequence 3: customer dispute</text>
+<text x="30" y="62.0" font-size="13" font-weight="normal" fill="#444444" text-anchor="start">Case created in CRM with a UDIR link, status checked, then refund or rejection, with SMS at each step.</text>
+<text x="30" y="936.0" font-size="10" font-weight="normal" fill="#8C8C8C" text-anchor="start" font-style="italic">Practice case study on sample data. Not based on any employer&#x27;s or bank&#x27;s real data or systems.</text>
+<rect x="35" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="110.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">Customer</text>
+<polyline points="110,134 110,912" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="205" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="280.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">UPI app (PSP)</text>
+<polyline points="280,134 280,912" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="375" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="450.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">API layer</text>
+<polyline points="450,134 450,912" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="545" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="620.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">Dispute / CRM</text>
+<polyline points="620,134 620,912" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="715" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="790.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">UPI switch / UDIR</text>
+<polyline points="790,134 790,912" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="885" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="960.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">Finacle</text>
+<polyline points="960,134 960,912" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="1055" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="1130.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">SMS gateway</text>
+<polyline points="1130,134 1130,912" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<polyline points="110,174 276,174" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="195.0" y="168.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Raise dispute on a failed debit</text>
+<polyline points="280,214 446,214" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="365.0" y="208.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">API-03 POST /disputes (Idempotency-Key)</text>
+<polyline points="450,248 486,248 486,268 454,268" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="494" y="262.0" font-size="11" font-weight="normal" fill="#222222" text-anchor="start">Already refunded? -&gt; 409 BUS-008 + refund ref (BR-09)</text>
+<polyline points="450,300 616,300" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="535.0" y="294.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Create case (MAP-13)</text>
+<polyline points="620,340 786,340" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="705.0" y="334.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Link complaint in UDIR</text>
+<polyline points="620,380 454,380" fill="none" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#r)"/>
+<text x="535.0" y="374.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">crmCaseId, udirReference</text>
+<polyline points="450,420 1126,420" fill="none" stroke="#2F5496" stroke-width="1.5" marker-end="url(#t)"/>
+<text x="790.0" y="414.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">API-05 DISPUTE_RAISED</text>
+<polyline points="450,460 284,460" fill="none" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#r)"/>
+<text x="365.0" y="454.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">201 disputeId, expected date</text>
+<polyline points="620,500 454,500" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="535.0" y="494.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">API-01 status check (rules of BR-06)</text>
+<polyline points="620,570 454,570" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="535.0" y="564.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">API-02 POST refund, reason RF03</text>
+<polyline points="450,610 956,610" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="705.0" y="604.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Post reversal (+ compensation if late)</text>
+<polyline points="450,650 616,650" fill="none" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#r)"/>
+<text x="535.0" y="644.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Stage REFUNDED</text>
+<polyline points="60,682 1250,682" fill="none" stroke="#8C8C8C" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="68" y="698.0" font-size="11" font-weight="bold" fill="#5A6775" text-anchor="start">[Beneficiary credited (TCC)]</text>
+<polyline points="620,714 656,714 656,734 624,734" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="664" y="728.0" font-size="11" font-weight="normal" fill="#222222" text-anchor="start">Stage REJECTED, reason recorded</text>
+<rect x="60" y="528" width="1190" height="232" rx="0" fill="none" stroke="#8C8C8C" stroke-width="1.3"/>
+<text x="655.0" y="648.5" font-size="13" font-weight="normal" fill="#222222" text-anchor="middle"></text>
+<rect x="60" y="528" width="46" height="20" rx="0" fill="#F2F2F2" stroke="#8C8C8C" stroke-width="1.3"/>
+<text x="83.0" y="541.9" font-size="11" font-weight="bold" fill="#222222" text-anchor="middle">alt</text>
+<text x="114" y="543.0" font-size="11" font-weight="bold" fill="#5A6775" text-anchor="start">[Beneficiary not credited]</text>
+<polyline points="450,786 1126,786" fill="none" stroke="#2F5496" stroke-width="1.5" marker-end="url(#t)"/>
+<text x="790.0" y="780.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">API-05 DISPUTE_CLOSED</text>
+<polyline points="280,826 446,826" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="365.0" y="820.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">API-04 GET /disputes/{id}</text>
+<polyline points="450,866 284,866" fill="none" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#r)"/>
+<text x="365.0" y="860.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">stage + status history</text>
+</svg>

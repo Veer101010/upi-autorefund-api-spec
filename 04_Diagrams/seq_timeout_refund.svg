@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1270" height="1120" viewBox="0 0 1270 1120" font-family="Carlito, Calibri, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#404040"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#404040"/></marker><marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5496"/></marker></defs>
+<rect width="1270" height="1120" fill="#fff"/>
+<text x="30" y="38.0" font-size="18" font-weight="bold" fill="#222222" text-anchor="start">Sequence 2: timeout, status check and auto-refund</text>
+<text x="30" y="62.0" font-size="13" font-weight="normal" fill="#444444" text-anchor="start">Includes the branch where the status stays unknown after 3 checks.</text>
+<text x="30" y="1104.0" font-size="10" font-weight="normal" fill="#8C8C8C" text-anchor="start" font-style="italic">Practice case study on sample data. Not based on any employer&#x27;s or bank&#x27;s real data or systems.</text>
+<rect x="35" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="110.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">Refund scheduler</text>
+<polyline points="110,134 110,1080" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="205" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="280.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">UPI app (PSP)</text>
+<polyline points="280,134 280,1080" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="375" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="450.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">API layer</text>
+<polyline points="450,134 450,1080" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="545" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="620.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">UPI switch</text>
+<polyline points="620,134 620,1080" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="715" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="790.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">NPCI UPI</text>
+<polyline points="790,134 790,1080" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="885" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="960.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">Finacle</text>
+<polyline points="960,134 960,1080" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="1055" y="90" width="150" height="44" rx="0" fill="#F2F2F2" stroke="#404040" stroke-width="1.3"/>
+<text x="1130.0" y="116.2" font-size="12" font-weight="bold" fill="#222222" text-anchor="middle">SMS gateway</text>
+<polyline points="1130,134 1130,1080" fill="none" stroke="#B8C2CE" stroke-width="1" stroke-dasharray="6 4"/>
+<polyline points="280,174 616,174" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="450.0" y="168.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Pay request</text>
+<polyline points="620,214 956,214" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="790.0" y="208.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Debit account</text>
+<polyline points="960,254 624,254" fill="none" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#r)"/>
+<text x="790.0" y="248.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Debited</text>
+<polyline points="620,294 786,294" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="705.0" y="288.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Pay request (RRN)</text>
+<rect x="550" y="324" width="310" height="34" rx="0" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="705.0" y="344.9" font-size="11" font-weight="normal" fill="#222222" text-anchor="middle">Note: No answer within 15 s: BT timeout, status PENDING</text>
+<polyline points="110,372 146,372 146,392 114,392" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="154" y="386.0" font-size="11" font-weight="normal" fill="#222222" text-anchor="start">Wait 90 s (BR-06, configurable)</text>
+<polyline points="110,424 446,424" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="280.0" y="418.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">API-01 GET status (check 1 of 3)</text>
+<polyline points="450,464 616,464" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="535.0" y="458.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Check transaction status</text>
+<polyline points="620,504 786,504" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="705.0" y="498.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">ChkTxn (10 s timeout)</text>
+<polyline points="790,574 454,574" fill="none" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#r)"/>
+<text x="620.0" y="568.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">U91: failed  -&gt;  bankStatus FAILED, DEBITED</text>
+<polyline points="450,614 114,614" fill="none" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#r)"/>
+<text x="280.0" y="608.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">refundEligible true, tatDueDate T+1</text>
+<polyline points="110,654 446,654" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="280.0" y="648.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">API-02 POST refund (Idempotency-Key)</text>
+<polyline points="450,694 956,694" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="705.0" y="688.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Post reversal (MAP-08 to MAP-10)</text>
+<polyline points="960,734 454,734" fill="none" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#r)"/>
+<text x="705.0" y="728.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">Reversal TRAN_ID</text>
+<polyline points="450,768 486,768 486,788 454,788" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="494" y="782.0" font-size="11" font-weight="normal" fill="#222222" text-anchor="start">If after T+1: add Rs 100 x days late (BR-03)</text>
+<polyline points="450,820 1126,820" fill="none" stroke="#2F5496" stroke-width="1.5" marker-end="url(#t)"/>
+<text x="790.0" y="814.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">API-05 REFUND_CREDITED SMS</text>
+<polyline points="450,860 114,860" fill="none" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#r)"/>
+<text x="280.0" y="854.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">201 CREDITED</text>
+<polyline points="60,892 1250,892" fill="none" stroke="#8C8C8C" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="68" y="908.0" font-size="11" font-weight="bold" fill="#5A6775" text-anchor="start">[Still PENDING or U48 after 3 checks]</text>
+<polyline points="110,930 446,930" fill="none" stroke="#404040" stroke-width="1.5" marker-end="url(#r)"/>
+<text x="280.0" y="924.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">API-01 (4th call)</text>
+<polyline points="450,970 114,970" fill="none" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#r)"/>
+<text x="280.0" y="964.0" font-size="11" fill="#222222" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">429 BUS-006: no more NPCI checks</text>
+<rect x="70" y="1000" width="790" height="34" rx="0" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="465.0" y="1020.9" font-size="11" font-weight="normal" fill="#222222" text-anchor="middle">Note: Move to settlement-file reconciliation after the next NPCI cycle; one UDIR check allowed. No refund until final (BR-07). Alert 18:00 on T+1 (NFR-08).</text>
+<rect x="60" y="532" width="1190" height="516" rx="0" fill="none" stroke="#8C8C8C" stroke-width="1.3"/>
+<text x="655.0" y="794.5" font-size="13" font-weight="normal" fill="#222222" text-anchor="middle"></text>
+<rect x="60" y="532" width="46" height="20" rx="0" fill="#F2F2F2" stroke="#8C8C8C" stroke-width="1.3"/>
+<text x="83.0" y="545.9" font-size="11" font-weight="bold" fill="#222222" text-anchor="middle">alt</text>
+<text x="114" y="547.0" font-size="11" font-weight="bold" fill="#5A6775" text-anchor="start">[Failure confirmed (e.g. U91)]</text>
+</svg>

@@ -1,0 +1,1617 @@
+# Practice case study on sample data. Not based on any employer's or bank's real data or systems.
+# UPI Auto-Refund and Dispute APIs, OpenAPI 3.0.3, version 1.0 (16 June 2026). Author: Abhishek Veer.
+openapi: 3.0.3
+info:
+  title: UPI Auto-Refund and Dispute APIs (bank-internal)
+  version: '1.0'
+  description: 'Practice case study on sample data. Not based on any employer''s or bank''s real data or systems.
+
+
+    Five REST APIs in a sample bank''s middleware, in front of its UPI switch, Finacle core banking, the dispute and CRM system, and the SMS gateway.
+    These are the bank''s own internal APIs. They are not NPCI APIs and are not NPCI-certified. NPCI response codes shown are illustrative.
+
+
+    Author: Abhishek Veer. Version 1.0, 16 June 2026. IDs (API, BR, NFR, BUS, TC) match the specification PDF, mapping sheet, test cases and RTM.
+
+
+    NPCI response code to bank status (illustrative): 00 -> SUCCESS; BT -> PENDING; RB -> PENDING; U48 -> UNKNOWN; U91 -> FAILED; U90 -> FAILED;
+    ZA -> FAILED; U30 -> FAILED; XY -> FAILED; DEEMED -> DEEMED.
+
+
+    Business error codes: BUS-001 Duplicate refund; BUS-002 Refund exceeds original amount; BUS-003 Transaction not failed; BUS-004 TAT window
+    passed (warning); BUS-005 Status check too early; BUS-006 Status check limit reached; BUS-007 Final status not known; BUS-008 Already refunded,
+    dispute not allowed; BUS-009 Core banking unavailable, refund queued; BUS-010 Open dispute exists; BUS-011 Idempotency key reused with a different
+    body; BUS-012 SMS gateway failure, retry scheduled; BUS-013 Transaction type not in scope; BUS-014 No debit to reverse.'
+  contact:
+    name: Abhishek Veer
+servers:
+- url: https://api.samplebank.example/v1
+  description: Sample bank internal gateway (fictional)
+- url: http://127.0.0.1:4010
+  description: Local mock (Prism)
+security: []
+tags:
+- name: UPI transactions
+  description: API-01
+- name: Refunds
+  description: API-02
+- name: Disputes
+  description: API-03, API-04
+- name: Notifications
+  description: API-05
+paths:
+  /upi/transactions/{rrn}/status:
+    get:
+      tags:
+      - UPI transactions
+      operationId: getTransactionStatus
+      summary: API-01 Get transaction status by RRN
+      description: 'API-01. Return the bank''s view of a UPI transaction: NPCI result, Finacle debit, refund eligibility and TAT due date. Calls
+        NPCI Check Transaction Status through the UPI switch only when the final status is not yet known, and only within the BR-06 limits.
+
+
+        Consumer: Refund scheduler (system), contact-centre CRM screen, dispute system. Provider: API layer, which reads the UPI switch, NPCI
+        (through the switch) and Finacle.
+
+
+        Timeout and retry: 10 s to the NPCI status call (REG-6); 2 s target inside the bank (NFR-01). Callers do not call again before nextCheckAllowedAt;
+        the refund scheduler follows BR-06.'
+      security:
+      - oauth2:
+        - upi.status.read
+      parameters:
+      - $ref: '#/components/parameters/XRequestId'
+      - name: rrn
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Rrn'
+        example: '601512345601'
+      responses:
+        '200':
+          description: Status returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionStatus'
+              examples:
+                failedDebited:
+                  summary: 'TC-01 failed and debited: refund eligible'
+                  value:
+                    rrn: '601512345601'
+                    upiTxnId: SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P
+                    txnType: P2P
+                    payerVpa: ra****@sbank
+                    payeeVpa: ga****@ybank
+                    amount: 1500.0
+                    currency: INR
+                    txnDateTime: '2026-01-15T10:42:05+05:30'
+                    npciResponseCode: U91
+                    bankStatus: FAILED
+                    debitStatus: DEBITED
+                    finacleTranId: S12345678
+                    refundEligible: true
+                    statusCheckCount: 1
+                    nextCheckAllowedAt: '2026-01-15T10:52:05+05:30'
+                    tatDueDate: '2026-01-16'
+                    statusDateTime: '2026-01-15T10:43:41+05:30'
+                pendingAfter3:
+                  summary: 'Pending after 3 checks: wait for settlement file'
+                  value:
+                    rrn: '601512345601'
+                    upiTxnId: SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P
+                    txnType: P2P
+                    payerVpa: ra****@sbank
+                    payeeVpa: ga****@ybank
+                    amount: 1500.0
+                    currency: INR
+                    txnDateTime: '2026-01-15T10:42:05+05:30'
+                    npciResponseCode: BT
+                    bankStatus: PENDING
+                    debitStatus: DEBITED
+                    finacleTranId: S12345678
+                    refundEligible: false
+                    statusCheckCount: 3
+                    tatDueDate: '2026-01-16'
+                    statusDateTime: '2026-01-15T10:43:41+05:30'
+        '400':
+          description: RRN not 12 digits
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                malformed:
+                  summary: TC-03 malformed RRN
+                  value:
+                    httpStatus: 400
+                    code: VALIDATION_ERROR
+                    message: rrn must be exactly 12 digits.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                    details:
+                      field: rrn
+        '401':
+          description: Token missing or expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                expiredToken:
+                  summary: TC-10 expired token
+                  value:
+                    httpStatus: 401
+                    code: UNAUTHORIZED
+                    message: Access token expired.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '403':
+          description: Scope missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noScope:
+                  summary: Scope missing
+                  value:
+                    httpStatus: 403
+                    code: FORBIDDEN
+                    message: Token lacks the required scope.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '404':
+          description: RRN not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: TC-02 unknown RRN
+                  value:
+                    httpStatus: 404
+                    code: NOT_FOUND
+                    message: No UPI transaction found for this RRN.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '429':
+          description: Status check too early, check limit reached, or rate limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tooEarly:
+                  summary: TC-04 BUS-005 too early
+                  value:
+                    httpStatus: 429
+                    code: BUS-005
+                    message: Status check too early. First NPCI check is allowed 90 seconds after the transaction.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:42:45+05:30'
+                    details:
+                      retryAfterSeconds: 50
+                      nextCheckAllowedAt: '2026-01-15T10:43:35+05:30'
+                limitReached:
+                  summary: TC-05 BUS-006 limit reached
+                  value:
+                    httpStatus: 429
+                    code: BUS-006
+                    message: 3 status checks already made. Final status will come from the settlement file or UDIR.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+                example: 50
+        '500':
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                internal:
+                  summary: Unexpected error
+                  value:
+                    httpStatus: 500
+                    code: INTERNAL_ERROR
+                    message: Unexpected error. Quote the requestId.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '503':
+          description: UPI switch unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                switchDown:
+                  summary: UPI switch unavailable
+                  value:
+                    httpStatus: 503
+                    code: SERVICE_UNAVAILABLE
+                    message: UPI switch unavailable. Try later.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '504':
+          description: NPCI did not answer within 10 seconds
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                npciTimeout:
+                  summary: NPCI timeout
+                  value:
+                    httpStatus: 504
+                    code: UPSTREAM_TIMEOUT
+                    message: NPCI did not answer within 10 seconds. Status stays PENDING and the check counts towards the limit of 3.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+  /upi/refunds:
+    post:
+      tags:
+      - Refunds
+      operationId: initiateRefund
+      summary: API-02 Initiate refund (reversal)
+      description: 'API-02. Post a reversal of a failed UPI debit in Finacle, work out the TAT due date and any compensation, and trigger the
+        customer SMS.
+
+
+        Consumer: Refund scheduler (system); dispute system when a dispute is upheld. Provider: API layer, which posts to Finacle and calls API-05.
+
+
+        Timeout and retry: Finacle posting 8 s; overall 10 s. Never retried without the same Idempotency-Key. On 503 the refund is queued (BR-10).'
+      security:
+      - oauth2:
+        - upi.refund.write
+      parameters:
+      - $ref: '#/components/parameters/XRequestId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+            examples:
+              failedDebit:
+                summary: TC-06 refund a failed debit
+                value:
+                  rrn: '601512345601'
+                  upiTxnId: SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P
+                  refundAmount: 1500.0
+                  currency: INR
+                  reasonCode: RF01
+                  initiatedBy: SYSTEM
+              overAmount:
+                summary: TC-08 amount above the original
+                value:
+                  rrn: '601512345601'
+                  upiTxnId: SBK0A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P
+                  refundAmount: 1600.0
+                  currency: INR
+                  reasonCode: RF01
+                  initiatedBy: SYSTEM
+      responses:
+        '201':
+          description: Refund created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+              examples:
+                credited:
+                  summary: TC-06 credited within TAT
+                  value:
+                    refundId: RF2601150001
+                    rrn: '601512345601'
+                    status: CREDITED
+                    refundAmount: 1500.0
+                    currency: INR
+                    finacleTranId: S87654321
+                    tatDueDate: '2026-01-16'
+                    creditedAt: '2026-01-15T10:45:12+05:30'
+                    compensationDays: 0
+                    compensationAmount: 0.0
+                    warnings: []
+                    createdAt: '2026-01-15T10:45:10+05:30'
+                lateWithCompensation:
+                  summary: TC-12 credited on T+2 with compensation (BUS-004 warning)
+                  value:
+                    refundId: RF2601220004
+                    rrn: '602012345699'
+                    status: CREDITED
+                    refundAmount: 750.0
+                    currency: INR
+                    finacleTranId: S87650020
+                    tatDueDate: '2026-01-21'
+                    creditedAt: '2026-01-22T11:05:40+05:30'
+                    compensationDays: 1
+                    compensationAmount: 100.0
+                    warnings:
+                    - code: BUS-004
+                      message: TAT window passed. Compensation of Rs 100.00 credited (BR-03).
+                    createdAt: '2026-01-22T11:05:38+05:30'
+        '200':
+          description: 'Same Idempotency-Key: first result replayed (no second posting)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+              examples:
+                replayRefund:
+                  summary: TC-07 replay
+                  value:
+                    refundId: RF2601150001
+                    rrn: '601512345601'
+                    status: CREDITED
+                    refundAmount: 1500.0
+                    currency: INR
+                    finacleTranId: S87654321
+                    tatDueDate: '2026-01-16'
+                    creditedAt: '2026-01-15T10:45:12+05:30'
+                    compensationDays: 0
+                    compensationAmount: 0.0
+                    warnings: []
+                    createdAt: '2026-01-15T10:45:10+05:30'
+          headers:
+            Idempotent-Replayed:
+              description: true when this response is a replay of the first result for the same Idempotency-Key
+              schema:
+                type: boolean
+        '400':
+          description: Missing field, bad format or missing Idempotency-Key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noKey:
+                  summary: Missing Idempotency-Key
+                  value:
+                    httpStatus: 400
+                    code: VALIDATION_ERROR
+                    message: Idempotency-Key header is required.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                    details:
+                      field: Idempotency-Key
+        '401':
+          description: Token missing or expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                expiredToken:
+                  summary: TC-10 expired token
+                  value:
+                    httpStatus: 401
+                    code: UNAUTHORIZED
+                    message: Access token expired.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '403':
+          description: Scope missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noScope:
+                  summary: Scope missing
+                  value:
+                    httpStatus: 403
+                    code: FORBIDDEN
+                    message: Token lacks the required scope.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '404':
+          description: RRN not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Unknown RRN
+                  value:
+                    httpStatus: 404
+                    code: NOT_FOUND
+                    message: No UPI transaction found for this RRN.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '409':
+          description: Duplicate refund
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                duplicate:
+                  summary: BUS-001 duplicate refund
+                  value:
+                    httpStatus: 409
+                    code: BUS-001
+                    message: A refund already exists for this RRN.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                    details:
+                      refundId: RF2601150001
+        '422':
+          description: Business rule broken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                overAmount:
+                  summary: TC-08 BUS-002
+                  value:
+                    httpStatus: 422
+                    code: BUS-002
+                    message: Refund exceeds the original debit less earlier refunds.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                    details:
+                      originalAmount: 1500.0
+                      alreadyRefunded: 0.0
+                notFailed:
+                  summary: TC-09 BUS-003
+                  value:
+                    httpStatus: 422
+                    code: BUS-003
+                    message: Transaction succeeded. No refund allowed.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                notFinal:
+                  summary: TC-16 payment still pending (BUS-007)
+                  value:
+                    httpStatus: 422
+                    code: BUS-007
+                    message: Final status not known. Refund waits for the final status.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                keyReused:
+                  summary: BUS-011
+                  value:
+                    httpStatus: 422
+                    code: BUS-011
+                    message: Idempotency-Key reused with a different request body.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                p2mOff:
+                  summary: BUS-013
+                  value:
+                    httpStatus: 422
+                    code: BUS-013
+                    message: P2M refunds are not enabled (Q1).
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                notDebited:
+                  summary: BUS-014
+                  value:
+                    httpStatus: 422
+                    code: BUS-014
+                    message: No debit to reverse. The transaction failed before the account was debited.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                rateLimit:
+                  summary: Rate limit (NFR-07)
+                  value:
+                    httpStatus: 429
+                    code: RATE_LIMITED
+                    message: More than 50 requests per second.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+                example: 50
+        '500':
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                internal:
+                  summary: Unexpected error
+                  value:
+                    httpStatus: 500
+                    code: INTERNAL_ERROR
+                    message: Unexpected error. Quote the requestId.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '503':
+          description: 'Finacle unavailable: refund queued (BUS-009)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+              examples:
+                queued:
+                  summary: TC-11 queued
+                  value:
+                    refundId: RF2601150002
+                    rrn: '601512345601'
+                    status: QUEUED
+                    refundAmount: 1500.0
+                    currency: INR
+                    tatDueDate: '2026-01-16'
+                    compensationDays: 0
+                    compensationAmount: 0.0
+                    warnings:
+                    - code: BUS-009
+                      message: Core banking unavailable. Refund queued and retried every 5 minutes.
+                    createdAt: '2026-01-15T10:45:10+05:30'
+        '504':
+          description: 'Finacle timeout: refund queued'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                finacleTimeout:
+                  summary: Finacle timeout
+                  value:
+                    httpStatus: 504
+                    code: UPSTREAM_TIMEOUT
+                    message: Finacle did not answer in 8 seconds. Refund queued.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                    details:
+                      refundId: RF2601150002
+  /disputes:
+    post:
+      tags:
+      - Disputes
+      operationId: raiseDispute
+      summary: API-03 Raise dispute
+      description: 'API-03. Open a dispute for a UPI debit, create the CRM case and link it to UDIR. Blocks disputes on refunded transactions.
+
+
+        Consumer: UPI app (PSP), contact-centre CRM. Provider: API layer, which creates the case in the dispute and CRM system (UDIR link held
+        there).
+
+
+        Timeout and retry: 5 s. Safe to retry with the same Idempotency-Key.'
+      security:
+      - oauth2:
+        - dispute.write
+      parameters:
+      - $ref: '#/components/parameters/XRequestId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisputeRequest'
+            examples:
+              raise:
+                summary: Raise a dispute from the app
+                value:
+                  rrn: '601522345611'
+                  reasonCode: DS01
+                  channel: APP
+                  description: Money debited, friend did not get it
+      responses:
+        '201':
+          description: Dispute raised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dispute'
+              examples:
+                raised:
+                  summary: Dispute raised
+                  value:
+                    disputeId: DP2601220003
+                    rrn: '601522345611'
+                    crmCaseId: CRM-2026-004512
+                    udirReference: UDIR-ILLUSTRATIVE-0001
+                    status: RAISED
+                    expectedResolutionDate: '2026-01-23'
+                    createdAt: '2026-01-22T09:15:00+05:30'
+        '200':
+          description: Same Idempotency-Key replayed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dispute'
+              examples:
+                replayDispute:
+                  summary: Replay
+                  value:
+                    disputeId: DP2601220003
+                    rrn: '601522345611'
+                    crmCaseId: CRM-2026-004512
+                    udirReference: UDIR-ILLUSTRATIVE-0001
+                    status: RAISED
+                    expectedResolutionDate: '2026-01-23'
+                    createdAt: '2026-01-22T09:15:00+05:30'
+          headers:
+            Idempotent-Replayed:
+              description: true when this response is a replay of the first result for the same Idempotency-Key
+              schema:
+                type: boolean
+        '400':
+          description: Bad field
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                badReason:
+                  summary: Bad reasonCode
+                  value:
+                    httpStatus: 400
+                    code: VALIDATION_ERROR
+                    message: reasonCode must be DS01, DS02 or DS03.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                    details:
+                      field: reasonCode
+        '401':
+          description: Token missing or expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                expiredToken:
+                  summary: TC-10 expired token
+                  value:
+                    httpStatus: 401
+                    code: UNAUTHORIZED
+                    message: Access token expired.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '403':
+          description: Scope missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noScope:
+                  summary: Scope missing
+                  value:
+                    httpStatus: 403
+                    code: FORBIDDEN
+                    message: Token lacks the required scope.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '404':
+          description: RRN not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Unknown RRN
+                  value:
+                    httpStatus: 404
+                    code: NOT_FOUND
+                    message: No UPI transaction found for this RRN.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '409':
+          description: Already refunded or open dispute exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                alreadyRefunded:
+                  summary: TC-13 BUS-008
+                  value:
+                    httpStatus: 409
+                    code: BUS-008
+                    message: This transaction was already refunded.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                    details:
+                      refundId: RF2601150001
+                      creditedAt: '2026-01-15T10:45:12+05:30'
+                openDispute:
+                  summary: BUS-010
+                  value:
+                    httpStatus: 409
+                    code: BUS-010
+                    message: A dispute is already open for this RRN.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                    details:
+                      disputeId: DP2601220003
+        '422':
+          description: Idempotency-Key reused
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                keyReused:
+                  summary: BUS-011
+                  value:
+                    httpStatus: 422
+                    code: BUS-011
+                    message: Idempotency-Key reused with a different request body.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                rateLimit:
+                  summary: Rate limit (NFR-07)
+                  value:
+                    httpStatus: 429
+                    code: RATE_LIMITED
+                    message: More than 50 requests per second.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+                example: 50
+        '500':
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                internal:
+                  summary: Unexpected error
+                  value:
+                    httpStatus: 500
+                    code: INTERNAL_ERROR
+                    message: Unexpected error. Quote the requestId.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '503':
+          description: CRM unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                crmDown:
+                  summary: CRM unavailable
+                  value:
+                    httpStatus: 503
+                    code: SERVICE_UNAVAILABLE
+                    message: Dispute system unavailable. Try later with the same Idempotency-Key.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+  /disputes/{disputeId}:
+    get:
+      tags:
+      - Disputes
+      operationId: getDisputeStatus
+      summary: API-04 Get dispute status
+      description: 'API-04. Return the current stage of a dispute and its full status history, with the refund link if one was paid.
+
+
+        Consumer: UPI app (PSP), contact-centre CRM, dispute officer screen. Provider: API layer, which reads the dispute and CRM system.
+
+
+        Timeout and retry: 3 s. Safe to retry.'
+      security:
+      - oauth2:
+        - dispute.read
+      parameters:
+      - $ref: '#/components/parameters/XRequestId'
+      - name: disputeId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^DP[0-9]{10}$
+        example: DP2601220003
+      responses:
+        '200':
+          description: Dispute returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeStatus'
+              examples:
+                refunded:
+                  summary: TC-14 refunded
+                  value:
+                    disputeId: DP2601220003
+                    rrn: '601522345611'
+                    crmCaseId: CRM-2026-004512
+                    stage: REFUNDED
+                    refundId: RF2601230002
+                    finacleTranId: S87650011
+                    resolutionReason: Beneficiary bank confirmed credit failed
+                    statusHistory:
+                    - stage: RAISED
+                      at: '2026-01-22T09:15:00+05:30'
+                      by: APP
+                    - stage: UNDER_REVIEW
+                      at: '2026-01-22T09:40:00+05:30'
+                      by: DOPS-017
+                    - stage: AWAITING_BENEFICIARY_BANK
+                      at: '2026-01-22T10:05:00+05:30'
+                      by: DOPS-017
+                    - stage: REFUNDED
+                      at: '2026-01-23T11:02:00+05:30'
+                      by: SYSTEM
+                    lastUpdated: '2026-01-23T11:02:00+05:30'
+        '400':
+          description: disputeId bad format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                badId:
+                  summary: Bad disputeId
+                  value:
+                    httpStatus: 400
+                    code: VALIDATION_ERROR
+                    message: disputeId must be DP followed by 10 digits.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                    details:
+                      field: disputeId
+        '401':
+          description: Token missing or expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                expiredToken:
+                  summary: TC-10 expired token
+                  value:
+                    httpStatus: 401
+                    code: UNAUTHORIZED
+                    message: Access token expired.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '403':
+          description: Scope missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noScope:
+                  summary: Scope missing
+                  value:
+                    httpStatus: 403
+                    code: FORBIDDEN
+                    message: Token lacks the required scope.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '404':
+          description: Dispute not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  summary: Unknown dispute
+                  value:
+                    httpStatus: 404
+                    code: NOT_FOUND
+                    message: Dispute not found.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                rateLimit:
+                  summary: Rate limit (NFR-07)
+                  value:
+                    httpStatus: 429
+                    code: RATE_LIMITED
+                    message: More than 50 requests per second.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+                example: 50
+        '500':
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                internal:
+                  summary: Unexpected error
+                  value:
+                    httpStatus: 500
+                    code: INTERNAL_ERROR
+                    message: Unexpected error. Quote the requestId.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '503':
+          description: CRM unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                crmDown:
+                  summary: CRM unavailable
+                  value:
+                    httpStatus: 503
+                    code: SERVICE_UNAVAILABLE
+                    message: Dispute system unavailable. Try later.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+  /notifications:
+    post:
+      tags:
+      - Notifications
+      operationId: sendNotification
+      summary: API-05 Send customer notification
+      description: 'API-05. Send an SMS for a refund or dispute event. The API looks up the mobile number in Finacle, fills an approved template
+        and hands it to the SMS gateway.
+
+
+        Consumer: API-02 and API-03 flows, dispute system. Provider: API layer, which reads Finacle and calls the SMS gateway.
+
+
+        Timeout and retry: Accepts in 1 s (202); gateway send is asynchronous with 3 retries at 1, 5 and 15 minutes.'
+      security:
+      - oauth2:
+        - notify.write
+      parameters:
+      - $ref: '#/components/parameters/XRequestId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+            examples:
+              refundCredited:
+                summary: Refund credited SMS
+                value:
+                  eventType: REFUND_CREDITED
+                  rrn: '601512345601'
+                  refundId: RF2601150001
+                  amount: 1500.0
+                  language: EN
+      responses:
+        '202':
+          description: Accepted for sending
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+              examples:
+                queued:
+                  summary: Queued
+                  value:
+                    notificationId: NT260115000101
+                    status: QUEUED
+                    mobileNumberMasked: XXXXXX4821
+                    templateId: TPL-REF-CR-01
+                    warnings: []
+                    acceptedAt: '2026-01-15T10:45:13+05:30'
+                retry:
+                  summary: TC-15 first send failed, retry scheduled (BUS-012)
+                  value:
+                    notificationId: NT260115000101
+                    status: RETRY_SCHEDULED
+                    mobileNumberMasked: XXXXXX4821
+                    templateId: TPL-REF-CR-01
+                    warnings:
+                    - code: BUS-012
+                      message: SMS gateway failure. Retry scheduled in 1 minute.
+                    acceptedAt: '2026-01-15T10:45:13+05:30'
+        '200':
+          description: Same Idempotency-Key replayed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+              examples:
+                replayNotification:
+                  summary: Replay
+                  value:
+                    notificationId: NT260115000101
+                    status: QUEUED
+                    mobileNumberMasked: XXXXXX4821
+                    templateId: TPL-REF-CR-01
+                    warnings: []
+                    acceptedAt: '2026-01-15T10:45:13+05:30'
+          headers:
+            Idempotent-Replayed:
+              description: true when this response is a replay of the first result for the same Idempotency-Key
+              schema:
+                type: boolean
+        '400':
+          description: Bad field or missing reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noRef:
+                  summary: Missing refundId
+                  value:
+                    httpStatus: 400
+                    code: VALIDATION_ERROR
+                    message: refundId is required for refund events.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+                    details:
+                      field: refundId
+        '401':
+          description: Token missing or expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                expiredToken:
+                  summary: TC-10 expired token
+                  value:
+                    httpStatus: 401
+                    code: UNAUTHORIZED
+                    message: Access token expired.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '403':
+          description: Scope missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noScope:
+                  summary: Scope missing
+                  value:
+                    httpStatus: 403
+                    code: FORBIDDEN
+                    message: Token lacks the required scope.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '404':
+          description: RRN not found or no mobile in Finacle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noMobile:
+                  summary: No mobile
+                  value:
+                    httpStatus: 404
+                    code: NOT_FOUND
+                    message: No registered mobile number for this account.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '422':
+          description: Idempotency-Key reused
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                keyReused:
+                  summary: BUS-011
+                  value:
+                    httpStatus: 422
+                    code: BUS-011
+                    message: Idempotency-Key reused with a different request body.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                rateLimit:
+                  summary: Rate limit (NFR-07)
+                  value:
+                    httpStatus: 429
+                    code: RATE_LIMITED
+                    message: More than 50 requests per second.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+                example: 50
+        '500':
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                internal:
+                  summary: Unexpected error
+                  value:
+                    httpStatus: 500
+                    code: INTERNAL_ERROR
+                    message: Unexpected error. Quote the requestId.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+        '503':
+          description: Notification service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                down:
+                  summary: Unavailable
+                  value:
+                    httpStatus: 503
+                    code: SERVICE_UNAVAILABLE
+                    message: Notification service unavailable. Try later with the same Idempotency-Key.
+                    requestId: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+                    timestamp: '2026-01-15T10:44:00+05:30'
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: OAuth 2.0 client credentials (NFR-04). Tokens expire in 15 minutes.
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.samplebank.example/oauth2/token
+          scopes:
+            upi.status.read: API-01
+            upi.refund.write: API-02
+            dispute.write: API-03
+            dispute.read: API-04
+            notify.write: API-05
+  parameters:
+    XRequestId:
+      name: X-Request-Id
+      in: header
+      required: true
+      description: UUID v4, unique per call; written to the audit log (NFR-06).
+      schema:
+        type: string
+        format: uuid
+      example: 7c1e4d2a-4b6f-4f0e-9a51-1d0b8e7a2c11
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID v4. The same key returns the first result and never posts twice (BR-04). Kept 30 days (A5).
+      schema:
+        type: string
+        format: uuid
+      example: 5f2b8c1e-9d3a-4e7b-b6c0-2a1f4e8d9c33
+  schemas:
+    Rrn:
+      type: string
+      pattern: ^[0-9]{12}$
+      description: UPI retrieval reference number, 12 digits
+      example: '601512345601'
+    Amount:
+      type: number
+      format: double
+      minimum: 0.01
+      multipleOf: 0.01
+      example: 1500.0
+    Warning:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          example: BUS-004
+        message:
+          type: string
+    Error:
+      type: object
+      required:
+      - httpStatus
+      - code
+      - message
+      - requestId
+      - timestamp
+      properties:
+        httpStatus:
+          type: integer
+        code:
+          type: string
+          description: BUS-nnn business code or a technical code
+          example: BUS-002
+        message:
+          type: string
+        requestId:
+          type: string
+          format: uuid
+        timestamp:
+          type: string
+          format: date-time
+        details:
+          type: object
+          additionalProperties: true
+    TransactionStatus:
+      type: object
+      required:
+      - rrn
+      - upiTxnId
+      - txnType
+      - payerVpa
+      - payeeVpa
+      - amount
+      - currency
+      - txnDateTime
+      - bankStatus
+      - debitStatus
+      - refundEligible
+      - statusCheckCount
+      - tatDueDate
+      - statusDateTime
+      properties:
+        rrn:
+          $ref: '#/components/schemas/Rrn'
+        upiTxnId:
+          type: string
+          minLength: 35
+          maxLength: 35
+        txnType:
+          type: string
+          enum:
+          - P2P
+          - P2M
+        payerVpa:
+          type: string
+          description: Masked (NFR-05)
+          example: ra****@sbank
+        payeeVpa:
+          type: string
+          description: Masked (NFR-05)
+          example: ga****@ybank
+        amount:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          type: string
+          enum:
+          - INR
+        txnDateTime:
+          type: string
+          format: date-time
+        npciResponseCode:
+          type: string
+          description: NPCI response code (illustrative mapping)
+          example: U91
+        bankStatus:
+          type: string
+          enum:
+          - SUCCESS
+          - FAILED
+          - PENDING
+          - DEEMED
+          - UNKNOWN
+        debitStatus:
+          type: string
+          enum:
+          - DEBITED
+          - NOT_DEBITED
+        finacleTranId:
+          type: string
+          maxLength: 9
+        refundEligible:
+          type: boolean
+        refundId:
+          type: string
+          pattern: ^RF[0-9]{10}$
+        statusCheckCount:
+          type: integer
+          minimum: 0
+          maximum: 3
+        nextCheckAllowedAt:
+          type: string
+          format: date-time
+        tatDueDate:
+          type: string
+          format: date
+        statusDateTime:
+          type: string
+          format: date-time
+    RefundRequest:
+      type: object
+      required:
+      - rrn
+      - upiTxnId
+      - refundAmount
+      - currency
+      - reasonCode
+      - initiatedBy
+      properties:
+        rrn:
+          $ref: '#/components/schemas/Rrn'
+        upiTxnId:
+          type: string
+          minLength: 35
+          maxLength: 35
+        refundAmount:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          type: string
+          enum:
+          - INR
+        reasonCode:
+          type: string
+          enum:
+          - RF01
+          - RF02
+          - RF03
+          description: RF01 beneficiary not credited, RF02 merchant not confirmed, RF03 dispute upheld (bank's own codes)
+        initiatedBy:
+          type: string
+          enum:
+          - SYSTEM
+          - AGENT
+        agentId:
+          type: string
+          description: Mandatory when initiatedBy is AGENT
+        disputeId:
+          type: string
+          pattern: ^DP[0-9]{10}$
+    Refund:
+      type: object
+      required:
+      - refundId
+      - rrn
+      - status
+      - refundAmount
+      - currency
+      - tatDueDate
+      - compensationDays
+      - compensationAmount
+      - createdAt
+      properties:
+        refundId:
+          type: string
+          pattern: ^RF[0-9]{10}$
+        rrn:
+          $ref: '#/components/schemas/Rrn'
+        status:
+          type: string
+          enum:
+          - INITIATED
+          - CREDITED
+          - QUEUED
+          - FAILED
+        refundAmount:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          type: string
+          enum:
+          - INR
+        finacleTranId:
+          type: string
+          maxLength: 9
+        tatDueDate:
+          type: string
+          format: date
+        creditedAt:
+          type: string
+          format: date-time
+        compensationDays:
+          type: integer
+          minimum: 0
+        compensationAmount:
+          type: number
+          minimum: 0
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warning'
+        createdAt:
+          type: string
+          format: date-time
+    DisputeRequest:
+      type: object
+      required:
+      - rrn
+      - reasonCode
+      - channel
+      properties:
+        rrn:
+          $ref: '#/components/schemas/Rrn'
+        reasonCode:
+          type: string
+          enum:
+          - DS01
+          - DS02
+          - DS03
+          description: DS01 debited not credited, DS02 refund not received, DS03 other (bank's own codes)
+        channel:
+          type: string
+          enum:
+          - APP
+          - CONTACT_CENTRE
+          - BRANCH
+        description:
+          type: string
+          maxLength: 500
+    Dispute:
+      type: object
+      required:
+      - disputeId
+      - rrn
+      - crmCaseId
+      - status
+      - expectedResolutionDate
+      - createdAt
+      properties:
+        disputeId:
+          type: string
+          pattern: ^DP[0-9]{10}$
+        rrn:
+          $ref: '#/components/schemas/Rrn'
+        crmCaseId:
+          type: string
+        udirReference:
+          type: string
+          description: Illustrative; format set by UDIR (A9)
+        status:
+          type: string
+          enum:
+          - RAISED
+        expectedResolutionDate:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+    DisputeStatus:
+      type: object
+      required:
+      - disputeId
+      - rrn
+      - crmCaseId
+      - stage
+      - statusHistory
+      - lastUpdated
+      properties:
+        disputeId:
+          type: string
+          pattern: ^DP[0-9]{10}$
+        rrn:
+          $ref: '#/components/schemas/Rrn'
+        crmCaseId:
+          type: string
+        stage:
+          type: string
+          enum:
+          - RAISED
+          - UNDER_REVIEW
+          - AWAITING_BENEFICIARY_BANK
+          - REFUNDED
+          - REJECTED
+          - CLOSED
+        refundId:
+          type: string
+        finacleTranId:
+          type: string
+        resolutionReason:
+          type: string
+        statusHistory:
+          type: array
+          items:
+            type: object
+            required:
+            - stage
+            - at
+            - by
+            properties:
+              stage:
+                type: string
+              at:
+                type: string
+                format: date-time
+              by:
+                type: string
+        lastUpdated:
+          type: string
+          format: date-time
+    NotificationRequest:
+      type: object
+      required:
+      - eventType
+      - rrn
+      properties:
+        eventType:
+          type: string
+          enum:
+          - DEBIT_FAILED
+          - REFUND_INITIATED
+          - REFUND_CREDITED
+          - COMPENSATION_CREDITED
+          - DISPUTE_RAISED
+          - DISPUTE_CLOSED
+        rrn:
+          $ref: '#/components/schemas/Rrn'
+        refundId:
+          type: string
+        disputeId:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Amount'
+        language:
+          type: string
+          enum:
+          - EN
+          - HI
+          - MR
+          default: EN
+    Notification:
+      type: object
+      required:
+      - notificationId
+      - status
+      - mobileNumberMasked
+      - templateId
+      - acceptedAt
+      properties:
+        notificationId:
+          type: string
+          pattern: ^NT[0-9]{12}$
+        status:
+          type: string
+          enum:
+          - QUEUED
+          - SENT
+          - RETRY_SCHEDULED
+          - FAILED
+        mobileNumberMasked:
+          type: string
+          pattern: ^X{6}[0-9]{4}$
+        templateId:
+          type: string
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warning'
+        acceptedAt:
+          type: string
+          format: date-time
