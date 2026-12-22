@@ -34,7 +34,7 @@ These are the **bank's internal APIs** in its middleware, in front of its UPI sw
 3. Set the collection variable `baseUrl` to that URL.
 4. Run the folder "Test cases (TC-01 to TC-16, run against the mock)" in the Collection Runner. All 16 requests and 29 checks should pass. Each request picks its saved response with the `x-mock-response-name` header.
 
-**Live mock (already set up):** https://69296bfd-8840-4b84-9aa9-c2e8e0ed0b9c.mock.pstmn.io . Last run in the Postman Collection Runner: 16 requests, 29 checks passed, 0 failed.
+**Live mock (already set up):** try API-01 in your browser: https://69296bfd-8840-4b84-9aa9-c2e8e0ed0b9c.mock.pstmn.io/upi/transactions/601512345601/status . Last run in the Postman Collection Runner: 16 requests, 29 checks passed, 0 failed.
 
 <img width="1917" height="1022" alt="image" src="https://github.com/user-attachments/assets/7c4a19cf-e160-425d-89b3-3ceedba143d0" />
 
